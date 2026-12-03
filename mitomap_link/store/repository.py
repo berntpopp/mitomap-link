@@ -100,6 +100,7 @@ class Repository:
             conn.execute("PRAGMA query_only=ON")
             conn.execute("PRAGMA temp_store=MEMORY")
             conn.execute("PRAGMA cache_size=-2000")
+            conn.execute("PRAGMA mmap_size=67108864")
             return conn
         except sqlite3.Error as exc:  # pragma: no cover
             if conn is not None:

@@ -6,6 +6,12 @@ All notable changes to mitomap-link are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-03
+
+### Changed
+
+- Adopt `genefoundry-core` v0.2.0: enable 64 MiB runtime `PRAGMA mmap_size`, build-time `variant_disease_fts` (FTS5 porter) + covering `(locus, position)` index + `finalize_readonly_db()` (`ANALYZE` + `PRAGMA optimize`), and `DataVersionHeaderMiddleware` (`X-GF-Data-Version`).
+
 ## [0.4.2] - 2026-12-03
 
 ### Data

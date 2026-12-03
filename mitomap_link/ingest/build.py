@@ -63,7 +63,11 @@ CREATE TABLE variant (
 ) WITHOUT ROWID;
 CREATE INDEX variant_position ON variant (position);
 CREATE INDEX variant_locus ON variant (locus);
+CREATE INDEX variant_locus_position ON variant (locus, position);
 CREATE INDEX variant_allele ON variant (allele);
+CREATE VIRTUAL TABLE variant_disease_fts USING fts5(
+    id UNINDEXED, disease, locus, tokenize='porter unicode61'
+);
 CREATE TABLE reference (
     id INTEGER PRIMARY KEY, pmid TEXT, year INTEGER, title TEXT, journal TEXT
 );
@@ -252,6 +256,14 @@ def build_database(lines: Iterable[str], out: Path, source: SourceInfo) -> dict[
         conn.executemany("INSERT INTO variant_reference VALUES (?, ?)", links)
         conn.executemany("INSERT INTO rcrs_base VALUES (?, ?)", _rcrs_bases(tables))
         conn.executemany("INSERT INTO locus VALUES (?, ?, ?, ?, ?, ?)", loci)
+        conn.execute(
+            "INSERT INTO variant_disease_fts(id, disease, locus) "
+            "SELECT id, COALESCE(disease, ''), COALESCE(locus, '') FROM variant"
+        )
+        conn.execute("INSERT INTO variant_disease_fts(variant_disease_fts) VALUES ('optimize')")
+        from genefoundry_core.sqlite_pool import finalize_readonly_db
+
+        finalize_readonly_db(conn)
         conn.commit()
         conn.execute("VACUUM")
     finally:

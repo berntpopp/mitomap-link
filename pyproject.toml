@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mitomap-link"
-version = "0.4.2"
+version = "0.4.3"
 description = "MCP server for MITOMAP mitochondrial DNA variants: disease mutations, MITOMAP status, plasmy, GenBank frequency"
 readme = "README.md"
 license = { text = "MIT" }
@@ -34,6 +34,7 @@ dependencies = [
     "structlog>=24.4.0,<27.0.0",
     "mcp[cli]>=2.3.0,<3.0.0",
     "fastmcp>=4.2.2,<5.0.0",
+    "genefoundry-core>=0.2.0,<1.0.0",
 ]
 
 [dependency-groups]
@@ -58,6 +59,9 @@ Repository = "https://github.com/berntpopp/mitomap-link"
 mitomap-link = "server:main"
 mitomap-link-mcp = "mcp_server:main"
 mitomap-link-data = "mitomap_link.data_cli:main"
+
+[tool.uv.sources]
+genefoundry-core = { url = "https://github.com/berntpopp/genefoundry-core/releases/download/v0.2.0/genefoundry_core-0.2.0-py3-none-any.whl" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["mitomap_link"]
