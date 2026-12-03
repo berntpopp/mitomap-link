@@ -13,7 +13,12 @@ from mitomap_link.buildinfo import build_info
 from mitomap_link.config import settings
 from mitomap_link.exceptions import DataUnavailableError
 from mitomap_link.logging_config import configure_logging
-from mitomap_link.mcp.service_adapters import get_repository, observed_identity, peek_repository
+from mitomap_link.mcp.service_adapters import (
+    close_repository,
+    get_repository,
+    observed_identity,
+    peek_repository,
+)
 from mitomap_link.store.identity import expected_identity
 
 if TYPE_CHECKING:
@@ -51,8 +56,11 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
         logger.info("mitomap snapshot verified", release_tag=settings.data.release_tag)
     except DataUnavailableError as exc:
         logger.warning("mitomap snapshot unavailable; will retry on use", error=exc.message)
-    yield
-    logger.info("mitomap-link shutting down")
+    try:
+        yield
+    finally:
+        logger.info("mitomap-link shutting down")
+        close_repository()
 
 
 def create_app() -> FastAPI:

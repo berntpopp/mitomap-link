@@ -62,6 +62,7 @@ services:
       - MITOMAP_LINK_TRANSPORT=unified
       - MITOMAP_LINK_MCP_PATH=/mcp
       - 'MITOMAP_LINK_ALLOWED_HOSTS=["localhost","127.0.0.1","::1","mitomap-link.genefoundry.org"]'
+      - 'MITOMAP_LINK_ALLOWED_ORIGINS=["https://mitomap-link.genefoundry.org"]'
       - MITOMAP_LINK_LOG_LEVEL=${LOG_LEVEL_API:-INFO}
       - MITOMAP_LINK_LOG_FORMAT=json
       - MITOMAP_LINK_DATA__REFERENCE_ROOT=/data

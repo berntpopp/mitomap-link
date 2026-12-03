@@ -47,6 +47,16 @@ def observed_identity() -> dict[str, str] | None:
 
 
 def set_repository(repository: Repository | None, identity: dict[str, str] | None = None) -> None:
-    """Override the singleton (used by tests)."""
+    """Override the singleton (closing any replaced repository)."""
     global _repository, _identity
+    previous = _repository
     _repository, _identity = repository, identity
+    if previous is not None and previous is not repository:
+        close = getattr(previous, "close", None)
+        if callable(close):
+            close()
+
+
+def close_repository() -> None:
+    """Close and clear the process-wide repository singleton (idempotent)."""
+    set_repository(None)

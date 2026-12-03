@@ -82,3 +82,101 @@ async def test_repository_opened_in_worker_thread_is_usable(fixture_database: ob
 def test_disease_query_wildcards_are_literal(repo: Repository) -> None:
     assert repo.search(disease_query="%", limit=5, offset=0)[1] == 0
     assert repo.search(disease_query="_|%", limit=5, offset=0)[1] == 0
+
+
+def test_bounded_pool_pragmas_concurrency_and_close(fixture_database: object) -> None:
+    import concurrent.futures
+    import threading
+    from pathlib import Path
+
+    from mitomap_link.exceptions import DataUnavailableError
+
+    r = Repository(Path(str(fixture_database)))
+    try:
+        with r._connection() as conn:
+            assert conn.execute("PRAGMA query_only").fetchone()[0] == 1
+            assert conn.execute("PRAGMA temp_store").fetchone()[0] == 2
+            assert conn.execute("PRAGMA cache_size").fetchone()[0] == -2000
+
+        barrier = threading.Barrier(8)
+
+        def worker(_idx: int) -> list[dict[str, object]]:
+            barrier.wait()
+            return r.find(parse_variant("m.3243A>G"))
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+            results = list(ex.map(worker, range(32)))
+
+        assert all(bool(res) for res in results)
+        assert r._created <= 4
+    finally:
+        r.close()
+
+    with pytest.raises(DataUnavailableError, match="closed"):
+        r.find(parse_variant("m.3243A>G"))
+
+
+async def test_lifespan_shutdown_closes_repository(fixture_database: object) -> None:
+    from pathlib import Path
+
+    from mitomap_link.app import create_app
+    from mitomap_link.mcp.service_adapters import peek_repository, set_repository
+
+    repo = Repository(Path(str(fixture_database)))
+    set_repository(repo)
+    app = create_app()
+    async with app.router.lifespan_context(app):
+        assert peek_repository() is repo
+        assert not repo._closed
+
+    assert repo._closed
+    assert peek_repository() is None
+
+
+def test_pool_close_wakes_blocked_waiters_without_hanging(fixture_database: object) -> None:
+    import threading
+    from pathlib import Path
+
+    from mitomap_link.exceptions import DataUnavailableError
+
+    repo = Repository(Path(str(fixture_database)))
+    held = threading.Barrier(4 + 1)
+    release_holders = threading.Event()
+    waiter_started = threading.Barrier(2 + 1)
+    waiter_errors: list[BaseException] = []
+
+    def holder() -> None:
+        with repo._connection():
+            held.wait(timeout=5)
+            release_holders.wait(timeout=5)
+
+    def waiter() -> None:
+        waiter_started.wait(timeout=5)
+        try:
+            with repo._connection():
+                pass
+        except DataUnavailableError as exc:
+            waiter_errors.append(exc)
+
+    holders = [threading.Thread(target=holder) for _ in range(4)]
+    waiters = [threading.Thread(target=waiter) for _ in range(2)]
+    for t in holders:
+        t.start()
+    held.wait(timeout=5)
+    for t in waiters:
+        t.start()
+    waiter_started.wait(timeout=5)
+
+    threading.Event().wait(0.05)
+    repo.close()
+
+    for t in waiters:
+        t.join(timeout=3.0)
+        assert not t.is_alive(), "blocked waiter hung after repo.close()"
+
+    release_holders.set()
+    for t in holders:
+        t.join(timeout=3.0)
+        assert not t.is_alive()
+
+    assert len(waiter_errors) == 2
