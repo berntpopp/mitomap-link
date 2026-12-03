@@ -6,6 +6,19 @@ All notable changes to mitomap-link are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-03
+
+### Data
+
+- Pin the refreshed immutable MITOMAP snapshot `data-mitomap-60fdba6c9b8fa9e9`
+  (20,562 variants: 1,100 disease mutations, 19,462 polymorphisms, 3,473 references;
+  MITOMAP dump `2026-11-25`).
+
+### Fixed
+
+- Bounded 4-connection SQLite pool with safe `close()`, `ALLOWED_ORIGINS`, and CI & Docker
+  hardening.
+
 ## [0.4.1] - 2026-11-26
 
 ### Fixed
