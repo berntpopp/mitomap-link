@@ -6,6 +6,12 @@ All notable changes to mitomap-link are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-07
+
+### Fixed
+
+- Aligned `docker/docker-compose.npm.yml` with Deploy Contract Standard v1 (C3 `${GF_IMAGE:-${MITOMAP_LINK_IMAGE}}`, C5 explicit `mitomap-reference` volume name, C6 fleet subnet `10.251.8.0/28`).
+
 ## [0.4.4] - 2026-12-07
 
 ### Changed
