@@ -5,15 +5,15 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 title: mitomap-link
-abstract: 'MCP server for MITOMAP: mitochondrial DNA (mtDNA) disease mutations and polymorphisms with MITOMAP
-  status, plasmy, GenBank frequency and literature from a pinned snapshot, for LLM agents.'
+abstract: 'MCP server for MITOMAP: mitochondrial DNA (mtDNA) disease mutations and polymorphisms with
+  MITOMAP status, plasmy, GenBank frequency and literature from a pinned snapshot, for LLM agents.'
 type: software
 authors:
 - family-names: Popp
   given-names: Bernt
   email: bernt.popp@charite.de
   affiliation: Charité – Universitätsmedizin Berlin
-version: 0.4.3
+version: 0.4.4
 license: MIT
 repository-code: https://github.com/berntpopp/mitomap-link
 url: https://genefoundry.org
@@ -31,3 +31,4 @@ keywords:
 - model-context-protocol
 - mtdna
 - rare-disease
+date-released: '2026-12-03'
