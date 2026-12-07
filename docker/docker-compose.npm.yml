@@ -11,7 +11,7 @@ name: mitomap-link-npm
 
 services:
   mitomap-data-init:
-    image: ${MITOMAP_LINK_IMAGE:?Set MITOMAP_LINK_IMAGE to ghcr.io/berntpopp/mitomap-link@sha256:<digest>}
+    image: ${GF_IMAGE:-${MITOMAP_LINK_IMAGE}}
     pull_policy: missing
     entrypoint: ["mitomap-link-data"]
     command: ["materialize"]
@@ -47,7 +47,7 @@ services:
   mitomap_link:
     # Deploy pulls the released, attested image; it never builds from source.
     # Pin a digest, not a tag: there is no `latest`, and only a digest is immutable.
-    image: ${MITOMAP_LINK_IMAGE:?Set MITOMAP_LINK_IMAGE to ghcr.io/berntpopp/mitomap-link@sha256:<digest>}
+    image: ${GF_IMAGE:-${MITOMAP_LINK_IMAGE}}
     pull_policy: missing
     container_name: mitomap-link-npm
     depends_on:
@@ -110,11 +110,17 @@ services:
 
 volumes:
   mitomap-reference:
+    # Deploy Contract Standard v1 (C5): explicit data volume name pinned to the release tag.
+    name: ${GF_DATA_VOLUME:-mitomap-reference-${GF_DATA_RELEASE_TAG:-data-mitomap-60fdba6c9b8fa9e9}}
 
 networks:
   mitomap_link_internal_net:
     driver: bridge
     name: mitomap_link_internal_net
+    ipam:
+      config:
+        # Fleet subnet registry n=8 (DEPLOY-CONTRACT-STANDARD-v1 C6); override per host.
+        - subnet: ${GF_INTERNAL_SUBNET:-10.251.8.0/28}
   npm_proxy_network:
     external: true
     name: ${NPM_SHARED_NETWORK_NAME:-npm_default}
