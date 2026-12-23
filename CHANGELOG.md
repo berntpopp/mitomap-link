@@ -6,6 +6,23 @@ All notable changes to mitomap-link are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-23
+
+### Changed
+
+- Adopt `genefoundry-core` 0.2.1, pinned by commit, and refresh all locked dependencies.
+- Bump `github/codeql-action` to v4.39.6; bound the container-security job at 30 minutes.
+
+### Fixed
+
+- `search_variants(locus="MT-ATP6")` includes variants MITOMAP files under `MT-ATP8/6`; the
+  compound locus was indexed under a non-existent `MT-6`.
+- `disease_query` with more than five alternatives, or only separators, is rejected. It used
+  to drop the extra terms, or the whole filter, without saying so.
+- Snapshot queries run off the event loop.
+- The stdio transport now stops on SIGTERM and Ctrl-C; a handler meant for the HTTP server
+  swallowed both.
+
 ## [0.4.5] - 2026-12-07
 
 ### Fixed
