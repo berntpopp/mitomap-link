@@ -118,6 +118,8 @@ _INVALID_REASON_MESSAGE: dict[str, str] = {
     "unknown_locus": "Unknown MITOMAP locus; use an MT- gene/region symbol such as MT-TL1 or "
     "MT-ATP6 (see did_you_mean).",
     "inverted_range": "position_start must not exceed position_end.",
+    "disease_alternatives": "disease_query takes one to five alternatives separated by '|'; "
+    "split a longer list into several calls.",
 }
 
 # Fixed, server-authored recovery hint for invalid_input. The exception's own

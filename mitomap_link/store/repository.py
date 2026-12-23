@@ -24,6 +24,7 @@ _ORDER = {
 }
 # Alternatives in disease_query: '|', a spaced ' / ' (MITOMAP's own separator) or ' OR '.
 _ALTERNATIVES = re.compile(r"\||\s/\s|\sOR\s")
+_MAX_ALTERNATIVES = 5
 STATUS_PREFIX: dict[str, str] = {
     "reported": "Reported",
     "confirmed": "Cfrm",
@@ -50,7 +51,7 @@ def _gene_tokens(locus: str) -> set[str]:
     for raw in locus.split("/"):
         token = raw.strip().split(" ")[0].upper()
         if not token.startswith("MT-") and previous:
-            token = re.sub(r"[0-9A-Z]+$", token, previous, count=1)
+            token = re.sub(r"[0-9]+$" if token.isdigit() else r"[0-9A-Z]+$", token, previous)
         tokens.add(token)
         previous = token
     return tokens
@@ -285,7 +286,14 @@ class Repository:
                 )
             where.append(f"locus IN ({', '.join('?' * len(names))})")
             args += names
-        terms = [t.strip() for t in _ALTERNATIVES.split(disease_query or "") if t.strip()][:5]
+        terms = [t.strip() for t in _ALTERNATIVES.split(disease_query or "") if t.strip()]
+        if len(terms) > _MAX_ALTERNATIVES or (not terms and (disease_query or "").strip()):
+            raise InvalidInputError(
+                "disease_query needs one to five alternatives.",
+                field="disease_query",
+                hint="Pass at most five terms separated by '|', and split longer lists.",
+                reason="disease_alternatives",
+            )
         if terms:
             where.append("(" + " OR ".join(["disease LIKE ? ESCAPE '\\'"] * len(terms)) + ")")
             args += [f"%{re.sub(r'([\\%_])', r'\\\1', term)}%" for term in terms]

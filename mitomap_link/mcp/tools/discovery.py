@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from fastmcp.tools import ToolResult
@@ -91,7 +92,7 @@ def register_discovery_tools(mcp: FastMCP) -> None:
                 "mitomap_edit_dates": {
                     k.removeprefix("edited_"): v for k, v in meta.items() if k.startswith("edited_")
                 },
-                "record_counts": repo.counts(),
+                "record_counts": await asyncio.to_thread(repo.counts),
                 "schema_version": meta.get("schema_version"),
                 "_meta": {"next_commands": [cmd("get_variant", variant="m.3243A>G")]},
             }

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import threading
 from typing import Any
+
+from mitomap_link.store.repository import Repository
 
 EXPECTED_TOOLS = {"get_server_capabilities", "get_diagnostics", "get_variant", "search_variants"}
 
@@ -255,3 +258,21 @@ async def test_empty_search_says_why(facade: Any, structured: Any) -> None:
     assert "LHON" in env["absence_note"]
     hit = await _call(facade, structured, "search_variants", {"disease_query": "MELAS"})
     assert hit["total"] > 0 and "absence_note" not in hit
+
+
+async def test_queries_run_off_the_event_loop(
+    facade: Any, structured: Any, monkeypatch: Any
+) -> None:
+    threads: set[int] = set()
+    for name in ("find", "search", "counts"):
+        real = getattr(Repository, name)
+
+        def spy(self: Any, *args: Any, _real: Any = real, **kwargs: Any) -> Any:
+            threads.add(threading.get_ident())
+            return _real(self, *args, **kwargs)
+
+        monkeypatch.setattr(Repository, name, spy)
+    await _call(facade, structured, "get_variant", {"variant": "m.3243A>G"})
+    await _call(facade, structured, "search_variants", {"disease_query": "MELAS"})
+    await _call(facade, structured, "get_diagnostics", {})
+    assert threads and threading.get_ident() not in threads
