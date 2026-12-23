@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from mitomap_link.exceptions import InvalidInputError
-from mitomap_link.store.repository import Repository
+from mitomap_link.store.repository import Repository, _gene_tokens
 from mitomap_link.variant_ids import parse_variant
 
 
@@ -180,3 +180,19 @@ def test_pool_close_wakes_blocked_waiters_without_hanging(fixture_database: obje
         assert not t.is_alive()
 
     assert len(waiter_errors) == 2
+
+
+def test_numeric_compound_locus_names_the_sibling_gene() -> None:
+    assert _gene_tokens("MT-ATP8/6") == {"MT-ATP8", "MT-ATP6"}
+    assert _gene_tokens("MT-ATP8/MT-ATP6") == {"MT-ATP8", "MT-ATP6"}
+    assert _gene_tokens("MT-TS1 precursor") == {"MT-TS1"}
+
+
+@pytest.mark.parametrize("query", ["|", " | | ", "a|b|c|d|e|f"])
+def test_disease_query_outside_one_to_five_alternatives_is_rejected(
+    repo: Repository, query: str
+) -> None:
+    # Silently searching without the filter, or without the sixth term, misreports total.
+    with pytest.raises(InvalidInputError) as info:
+        repo.search(disease_query=query, limit=5, offset=0)
+    assert info.value.field == "disease_query"

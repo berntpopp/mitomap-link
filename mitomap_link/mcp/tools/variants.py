@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import TYPE_CHECKING, Annotated, Any
 
 from fastmcp.tools import ToolResult
@@ -106,8 +107,8 @@ def register_variant_tools(mcp: FastMCP) -> None:
         async def call() -> dict[str, Any]:
             query = parse_variant(variant)
             repo = await get_repository()
-            repo.check_reference(query)
-            records = repo.find(query)
+            await asyncio.to_thread(repo.check_reference, query)
+            records = await asyncio.to_thread(repo.find, query)
             found = bool(records)
             gnomad_id = gnomad_variant_id(query)
             payload: dict[str, Any] = {
@@ -124,7 +125,9 @@ def register_variant_tools(mcp: FastMCP) -> None:
             }
             if not found:
                 payload["absence_note"] = ABSENCE_NOTE
-                payload["other_alleles_at_position"] = repo.alleles_at(query.position)
+                payload["other_alleles_at_position"] = await asyncio.to_thread(
+                    repo.alleles_at, query.position
+                )
             loci = sorted({r["locus"] for r in records if r.get("locus")})
             payload["_meta"] = {
                 "next_commands": after_variant(gnomad_id, loci, query.position, found)
@@ -205,7 +208,8 @@ def register_variant_tools(mcp: FastMCP) -> None:
                     reason="inverted_range",
                 )
             repo = await get_repository()
-            rows, total = repo.search(
+            rows, total = await asyncio.to_thread(
+                repo.search,
                 locus=locus,
                 disease_query=disease_query,
                 status=status,
