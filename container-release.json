@@ -30,8 +30,8 @@
   },
   "data": {
     "mode": "external-reference",
-    "release_tag": "data-mitomap-60fdba6c9b8fa9e9",
-    "digest": "sha256:925372ae280a2c6f8020719ad15741096aa467f39407198c52376f613337dc07",
+    "release_tag": "data-mitomap-70ddb0241ade83c9",
+    "digest": "sha256:0f2069e00556861a7fb0d6b9c0f7754a2e5c3b909267d15072a83581af967954",
     "schema_compatibility": [
       "1"
     ],

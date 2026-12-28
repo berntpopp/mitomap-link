@@ -111,7 +111,7 @@ services:
 volumes:
   mitomap-reference:
     # Deploy Contract Standard v1 (C5): explicit data volume name pinned to the release tag.
-    name: ${GF_DATA_VOLUME:-mitomap-reference-${GF_DATA_RELEASE_TAG:-data-mitomap-60fdba6c9b8fa9e9}}
+    name: ${GF_DATA_VOLUME:-mitomap-reference-${GF_DATA_RELEASE_TAG:-data-mitomap-70ddb0241ade83c9}}
 
 networks:
   mitomap_link_internal_net:
