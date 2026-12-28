@@ -6,7 +6,13 @@ All notable changes to mitomap-link are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.4.6] - 2026-12-23
+## [0.4.6] - 2026-12-28
+
+### Data
+
+- Pin the refreshed immutable MITOMAP snapshot `data-mitomap-70ddb0241ade83c9`
+  (20,562 variants: 1,100 disease mutations, 19,462 polymorphisms, 3,480 references;
+  MITOMAP dump `2026-12-06`; bundle `sha256:0f2069e0…7954`).
 
 ### Changed
 
